@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Synthesis Connection Chart - a University of Mississippi reading activity for highlighting evidence across multiple readings and building synthesis connections.">
+<title>Synthesis Connection Chart</title>
+<style>
+  :root{
+    --um-navy:#14213d;
+    --um-navy-2:#1d2f5c;
+    --um-red:#ce1126;
+    --um-red-dark:#a70e1f;
+    --powder:#d9edf7;
+    --ink:#171b23;
+    --muted:#596171;
+    --bg:#f4f6f9;
+    --paper:#ffffff;
+    --line:#d9dee8;
+    --soft:#eef2f7;
+    --focus:#0a6cff;
+    --ok:#1e7d4f;
+    --warn:#b8860b;
+    --violet:#7d4bb3;
+    --teal:#0f766e;
+    --orange:#c2410c;
+    --shadow:0 2px 12px rgba(20,33,61,.11);
+    --radius:8px;
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-read:Georgia,"Iowan Old Style","Times New Roman",serif;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--font-sans);
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.55;
+  }
+  button,input,textarea,select{font:inherit}
+  a{color:var(--um-navy-2)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+  .accent{height:6px;background:var(--um-red)}
+  header.site{
+    background:linear-gradient(135deg,var(--um-navy),var(--um-navy-2));
+    color:#fff;
+    padding:26px 16px 24px;
+  }
+  header .inner,.wrap{max-width:1180px;margin:0 auto}
+  header h1{margin:0;font-size:clamp(1.65rem,4vw,2.35rem);letter-spacing:0}
+  header p{max-width:72ch;margin:.4rem 0 0;color:#d7deed}
+  .byline{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:.88rem;color:#c7d0e4}
+  .byline strong{color:#fff}
+  .wrap{padding:18px 16px 180px}
+
+  section.panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+    margin:16px 0;
+  }
+  section.panel>h2{
+    margin:0 0 8px;
+    font-size:1.16rem;
+    color:var(--um-navy);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .step{
+    width:1.75em;
+    height:1.75em;
+    display:inline-grid;
+    place-items:center;
+    background:var(--um-red);
+    color:#fff;
+    border-radius:50%;
+    font-weight:800;
+    font-size:.82rem;
+    flex:0 0 auto;
+  }
+  .lead{color:var(--muted);margin:.15rem 0 1rem}
+  .small{font-size:.86rem;color:var(--muted)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  .how-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:16px}
+  .how ol{margin:.3rem 0 0;padding-left:1.25rem}
+  .how li{margin:.36rem 0}
+  details.help{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#fbfcfe;
+    padding:0 12px;
+  }
+  details.help summary{
+    cursor:pointer;
+    padding:10px 0;
+    color:var(--um-navy);
+    font-weight:800;
+  }
+  details.help p{margin:.2rem 0 .85rem}
+  .exemplar-list{display:grid;gap:8px;margin:.65rem 0}
+  .exemplar{
+    border-left:4px solid var(--um-red);
+    padding:8px 10px;
+    background:#fff;
+    border-radius:0 var(--radius) var(--radius) 0;
+    font-size:.9rem;
+  }
+
+  .readings-grid{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:10px}
+  .source-card{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:10px;
+    background:#fbfcfe;
+    min-width:0;
+  }
+  .source-card label{display:block;font-weight:800;color:var(--um-navy);font-size:.86rem;margin-bottom:5px}
+  .source-card input,.source-card textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:8px;
+    background:#fff;
+  }
+  .source-card textarea{
+    min-height:132px;
+    resize:vertical;
+    font-family:var(--font-read);
+    line-height:1.45;
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .btn{
+    border:0;
+    border-radius:999px;
+    padding:10px 16px;
+    font-weight:800;
+    cursor:pointer;
+    min-height:42px;
+  }
+  .btn.primary{background:var(--um-red);color:#fff}
+  .btn.primary:hover{background:var(--um-red-dark)}
+  .btn.secondary{background:#eef1f6;color:var(--um-navy);border:1px solid var(--line)}
+  .btn.secondary:hover{background:#e3e8f0}
+  .btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  .label-editor{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(180px,1fr));
+    gap:10px;
+  }
+  .label-edit{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:10px;
+    background:#fbfcfe;
+  }
+  .label-edit label{display:block;font-size:.78rem;font-weight:800;color:var(--um-navy);margin:7px 0 4px}
+  .label-edit input,.label-edit textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:8px;
+  }
+  .label-edit textarea{min-height:72px;resize:vertical}
+  .swatch-line{display:flex;align-items:center;gap:8px}
+  .swatch{
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    border:2px solid #fff;
+    box-shadow:0 0 0 1px var(--line);
+    flex:0 0 auto;
+  }
+
+  .reading-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .tab-btn{
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--um-navy);
+    border-radius:999px;
+    padding:8px 13px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .tab-btn[aria-pressed="true"]{background:var(--um-navy);color:#fff;border-color:var(--um-navy)}
+  .reading-deck{display:grid;gap:14px}
+  .manual-entry{
+    margin-top:14px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#fbfcfe;
+    padding:0 12px 12px;
+  }
+  .manual-entry summary{
+    cursor:pointer;
+    padding:11px 0;
+    font-weight:900;
+    color:var(--um-navy);
+  }
+  .manual-grid{display:grid;grid-template-columns:minmax(180px,.45fr) minmax(0,1fr);gap:10px}
+  .manual-entry label{display:block;font-weight:900;color:var(--um-navy);font-size:.86rem;margin-bottom:4px}
+  .manual-entry select,.manual-entry textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:9px;
+    background:#fff;
+  }
+  .manual-entry textarea{min-height:92px;resize:vertical;font-family:var(--font-read)}
+  .manual-checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .manual-checks label{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 10px;
+    background:#fff;
+    color:var(--ink);
+    margin:0;
+  }
+  article.reading{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    background:#fff;
+    font-family:var(--font-read);
+    font-size:1.08rem;
+    line-height:1.82;
+    user-select:text;
+  }
+  article.reading[hidden]{display:none}
+  article.reading h3{
+    font-family:var(--font-sans);
+    margin:0 0 10px;
+    color:var(--um-navy);
+    font-size:1rem;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+  article.reading p{margin:0 0 1rem}
+  .empty-state{color:var(--muted);font-style:italic;font-family:var(--font-sans)}
+
+  .mark{
+    border-radius:4px;
+    padding:.04em .08em;
+    box-shadow:inset 0 -3px 0 currentColor;
+    cursor:pointer;
+  }
+  .mark.multi{background:#fff6d7;color:#8b6a00}
+  .mark.flash{animation:flash 1.1s ease}
+  @keyframes flash{0%{outline:3px solid var(--focus)}100%{outline:0 solid transparent}}
+
+  .tagbar{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    z-index:50;
+    background:rgba(255,255,255,.98);
+    border-top:2px solid var(--um-navy);
+    box-shadow:0 -4px 18px rgba(20,33,61,.17);
+    padding:10px 12px;
+    backdrop-filter:saturate(1.15) blur(4px);
+  }
+  .tagbar .inner{max-width:1180px;margin:0 auto}
+  .selection-preview{
+    margin:0 0 8px;
+    color:var(--muted);
+    font-size:.86rem;
+    min-height:1.25em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .selection-preview b{color:var(--ink);font-family:var(--font-read);font-style:italic}
+  .tag-buttons{display:flex;flex-wrap:wrap;gap:8px}
+  .tag-buttons button{
+    flex:1 1 auto;
+    min-width:145px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:7px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:#fff;
+    color:var(--ink);
+    padding:9px 10px;
+    cursor:pointer;
+    font-size:.86rem;
+    font-weight:800;
+  }
+  .tag-buttons button[aria-pressed="true"]{color:#fff;border-color:transparent}
+  .tag-buttons button:disabled{opacity:.45;cursor:not-allowed}
+  .tb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:9px}
+
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    font-size:.8rem;
+    font-weight:800;
+  }
+  .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+  .count-row{display:flex;flex-wrap:wrap;gap:8px;margin:.3rem 0 1rem}
+
+  .connection-card{
+    border:1px solid var(--line);
+    border-left:5px solid var(--um-navy);
+    border-radius:var(--radius);
+    background:#fcfdff;
+    padding:13px;
+    margin:11px 0;
+  }
+  .connection-card .head{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .quote{
+    font-family:var(--font-read);
+    font-style:italic;
+    margin:8px 0;
+    border-left:3px solid var(--line);
+    padding-left:10px;
+    color:#303541;
+  }
+  .field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  .connection-card label{display:block;font-weight:800;color:var(--um-navy);font-size:.85rem;margin-bottom:4px}
+  .connection-card textarea,.connection-card input{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:8px;
+    background:#fff;
+  }
+  .connection-card textarea{min-height:74px;resize:vertical}
+  .card-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+  .mini-btn{
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--muted);
+    border-radius:7px;
+    padding:6px 10px;
+    cursor:pointer;
+    font-weight:800;
+    font-size:.82rem;
+  }
+  .mini-btn:hover{border-color:var(--um-red);color:var(--um-red)}
+
+  .matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+  table{border-collapse:collapse;width:100%}
+  .matrix{min-width:760px;font-size:.88rem}
+  .matrix th,.matrix td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 8px;vertical-align:top;text-align:left}
+  .matrix th:last-child,.matrix td:last-child{border-right:0}
+  .matrix thead th{background:var(--um-navy);color:#fff;font-size:.8rem}
+  .matrix tbody tr:nth-child(even){background:#fbfcfe}
+  .matrix button.cell{
+    width:100%;
+    min-height:42px;
+    border:1px solid transparent;
+    border-radius:7px;
+    background:#fff;
+    color:var(--um-navy);
+    font-weight:900;
+    cursor:pointer;
+  }
+  .matrix button.cell:hover,.matrix button.cell.active{border-color:var(--um-red);background:#fff4f5}
+  .matrix .source-name{font-weight:900;color:var(--um-navy)}
+  .matrix .examples{font-size:.8rem;color:var(--muted);margin-top:4px}
+  .pattern-note{
+    margin-top:12px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#f1f4fa;
+    padding:12px;
+    font-size:.9rem;
+  }
+  .pattern-note strong{color:var(--um-navy)}
+
+  .chart-table{min-width:920px;font-size:.86rem}
+  .chart-table th,.chart-table td{border:1px solid var(--line);padding:8px;vertical-align:top}
+  .chart-table thead th{background:#eef2f7;color:var(--um-navy)}
+  .chart-table .source{font-weight:900;color:var(--um-navy);white-space:nowrap}
+  .chart-table .evidence{font-family:var(--font-read);font-style:italic}
+
+  .synthesis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .synthesis-grid label{display:block;font-weight:900;color:var(--um-navy);margin:0 0 4px}
+  .synthesis-grid textarea,.name-input{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:10px;
+    background:#fff;
+  }
+  .synthesis-grid textarea{min-height:95px;resize:vertical}
+  .name-input{max-width:360px}
+
+  .report{
+    font-family:var(--font-sans);
+    color:var(--ink);
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-top:14px;
+  }
+  .report h2,.report h3{color:var(--um-navy)}
+  .report-head{border-bottom:4px solid var(--um-red);padding-bottom:12px;margin-bottom:12px}
+  .report-title{font-size:1.55rem;font-weight:900;margin:0;color:var(--um-navy)}
+  .report-sub{color:var(--muted);margin:.2rem 0 0}
+  .stats{display:flex;flex-wrap:wrap;gap:8px}
+  .stat{border:1px solid var(--line);border-radius:7px;padding:8px 12px;background:#fbfcfe;color:var(--muted);font-size:.82rem}
+  .stat b{display:block;color:var(--um-navy);font-size:1.35rem;line-height:1.05}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+  .bar-label{flex:0 0 150px;font-size:.84rem}
+  .bar-track{flex:1;background:#eef1f6;border-radius:6px;height:20px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;min-width:2px}
+  .bar-num{flex:0 0 28px;text-align:right;font-weight:900;color:var(--um-navy)}
+  .report-card{border:1px solid var(--line);border-left:6px solid var(--um-navy);border-radius:7px;padding:11px;margin:10px 0;page-break-inside:avoid}
+  .report-card .evidence{font-family:var(--font-read);font-style:italic}
+  .report-footer{border-top:1px solid var(--line);margin-top:18px;padding-top:10px;color:var(--muted);font-size:.82rem}
+  .summary-out{
+    width:100%;
+    min-height:220px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.86rem;
+    line-height:1.5;
+    resize:vertical;
+    background:#fbfcfe;
+  }
+  .status{font-weight:900;color:var(--ok)}
+
+  footer.site{font-size:.82rem;color:var(--muted);padding:0 4px}
+  footer .badge{display:inline-block;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--um-navy);font-weight:900;padding:2px 8px;margin-right:8px}
+  details.ai{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:0 12px;margin-top:10px}
+  details.ai summary{cursor:pointer;font-weight:900;color:var(--um-navy);padding:10px 0}
+  details.ai p{margin:0 0 12px}
+
+  @media (max-width:980px){
+    .readings-grid,.label-editor{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .how-grid,.field-grid,.synthesis-grid,.manual-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding-left:12px;padding-right:12px}
+    section.panel{padding:14px}
+    .readings-grid,.label-editor{grid-template-columns:1fr}
+    .bar-label{flex-basis:110px}
+  }
+  @media (max-width:720px){
+    .wrap{padding-bottom:152px}
+    .tagbar{padding:8px 10px}
+    .selection-preview{font-size:.8rem;margin-bottom:6px}
+    .tag-buttons{
+      flex-wrap:nowrap;
+      overflow-x:auto;
+      padding-bottom:3px;
+      -webkit-overflow-scrolling:touch;
+    }
+    .tag-buttons button{
+      flex:0 0 auto;
+      min-width:138px;
+      padding:8px 10px;
+    }
+    .tb-actions{margin-top:6px}
+    .tb-actions .small{display:none}
+    .btn{min-height:38px;padding:9px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto;animation:none!important}
+  }
+  @page{margin:1.3cm}
+  @media print{
+    body.printing>*{display:none!important}
+    body.printing>#printReport{display:block!important}
+    #printReport{border:0;padding:0;margin:0}
+    .tagbar{display:none!important}
+    body{background:#fff}
+  }
+</style>
+<style id="reportCss">
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#171b23;line-height:1.5;margin:26px;background:#fff}
+  .report{max-width:980px;margin:0 auto}
+  .report-head{border-bottom:4px solid #ce1126;padding-bottom:12px;margin-bottom:12px}
+  .report-title{font-size:1.55rem;font-weight:900;margin:0;color:#14213d}
+  .report-sub{color:#596171;margin:.2rem 0 0}
+  h2,h3{color:#14213d}
+  .stats{display:flex;flex-wrap:wrap;gap:8px}
+  .stat{border:1px solid #d9dee8;border-radius:7px;padding:8px 12px;background:#fbfcfe;color:#596171;font-size:.82rem}
+  .stat b{display:block;color:#14213d;font-size:1.35rem;line-height:1.05}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+  .bar-label{flex:0 0 150px;font-size:.84rem}
+  .bar-track{flex:1;background:#eef1f6;border-radius:6px;height:20px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;min-width:2px}
+  .bar-num{flex:0 0 28px;text-align:right;font-weight:900;color:#14213d}
+  table{border-collapse:collapse;width:100%;font-size:.84rem}
+  th,td{border:1px solid #d9dee8;padding:7px;vertical-align:top;text-align:left}
+  th{background:#14213d;color:#fff}
+  .source{font-weight:900;color:#14213d;white-space:nowrap}
+  .evidence{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+  .report-card{border:1px solid #d9dee8;border-left:6px solid #14213d;border-radius:7px;padding:11px;margin:10px 0;page-break-inside:avoid}
+  .chip{display:inline-block;border-radius:999px;color:#fff;font-weight:800;font-size:.76rem;padding:3px 9px;margin:0 4px 4px 0}
+  .qa-q{font-weight:900;color:#14213d;margin:12px 0 3px}
+  .qa-a{white-space:pre-wrap;margin:0}
+  .blank{color:#8a92a1;font-style:italic}
+  .report-footer{border-top:1px solid #d9dee8;margin-top:18px;padding-top:10px;color:#596171;font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="accent" aria-hidden="true"></div>
+<header class="site">
+  <div class="inner">
+    <h1>Synthesis Connection Chart</h1>
+    <p>Paste short readings, highlight evidence, name the kind of connection you see, and build a source-by-source synthesis matrix you can export for class.</p>
+    <div class="byline"><span>Created by <strong>Marc Watkins</strong></span><span>University of Mississippi</span><span>CC BY 4.0</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel how" aria-labelledby="how-title">
+    <h2 id="how-title"><span class="step" aria-hidden="true">i</span> How This Activity Works</h2>
+    <div class="how-grid">
+      <div>
+        <p class="lead">Synthesis is not just finding quotes that agree. It is the work of noticing how readings speak to, complicate, extend, or pressure one another.</p>
+        <ol>
+          <li>Paste three to five short readings. Add a quick title for each source.</li>
+          <li>Customize the connection labels so they match your class, exam, or prompt.</li>
+          <li>Select a phrase or sentence in any reading, choose one or more labels, then add it to your connection log.</li>
+          <li>Use the log to explain how the quote connects to another source, idea, question, or pattern.</li>
+          <li>Review the chart and matrix, then export a visual report as HTML or use print to save a PDF.</li>
+        </ol>
+      </div>
+      <details class="help" open>
+        <summary>Exemplars and Moves</summary>
+        <div class="exemplar-list">
+          <div class="exemplar"><strong>Extend:</strong> Reading 2 gives a concrete example that makes Reading 1's abstract claim easier to see.</div>
+          <div class="exemplar"><strong>Complicate:</strong> Reading 3 agrees with the goal, but questions whether the proposed method can actually work.</div>
+          <div class="exemplar"><strong>Tension:</strong> Two sources use the same key term but attach different values or consequences to it.</div>
+          <div class="exemplar"><strong>Synthesize:</strong> Together, the readings suggest a broader pattern none of them fully states alone.</div>
+        </div>
+        <p class="small">Try writing connection notes with this stem: <strong>"This matters because Source A helps me see Source B differently by..."</strong></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="sources-title">
+    <h2 id="sources-title"><span class="step" aria-hidden="true">1</span> Add Readings</h2>
+    <p class="lead">Paste up to five short readings. Three is usually enough for a rich synthesis chart; five gives more room for comparison.</p>
+    <div id="sourceInputs" class="readings-grid"></div>
+    <div class="actions">
+      <button id="loadSources" class="btn primary" type="button">Load readings</button>
+      <button id="sampleSources" class="btn secondary" type="button">Use sample set</button>
+      <button id="clearSources" class="btn ghost" type="button">Clear readings</button>
+      <span id="sourceStatus" class="small" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="labels-title">
+    <h2 id="labels-title"><span class="step" aria-hidden="true">2</span> Customize Labels</h2>
+    <p class="lead">Rename labels and prompts before students begin, or let students adapt them to the assignment. Existing highlights keep following the same label slot even if the wording changes.</p>
+    <div id="labelEditor" class="label-editor"></div>
+    <div class="actions">
+      <button id="applyLabels" class="btn primary" type="button">Apply labels</button>
+      <button id="resetLabels" class="btn secondary" type="button">Reset exemplars</button>
+      <span id="labelStatus" class="small" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="read-title">
+    <h2 id="read-title"><span class="step" aria-hidden="true">3</span> Highlight Evidence</h2>
+    <p class="lead">Select text inside a loaded reading. The sticky bar at the bottom will let you tag it and add a connection note.</p>
+    <div id="readingTabs" class="reading-tabs" aria-label="Loaded readings"></div>
+    <div id="readingDeck" class="reading-deck" aria-live="polite">
+      <p class="empty-state">Load readings above to begin highlighting.</p>
+    </div>
+    <details class="manual-entry">
+      <summary>Keyboard-friendly manual evidence entry</summary>
+      <p class="small">Use this if text selection is difficult. Paste a short excerpt, choose its source and labels, then add it to the same chart and matrix.</p>
+      <div class="manual-grid">
+        <div>
+          <label for="manualSource">Source</label>
+          <select id="manualSource"></select>
+        </div>
+        <div>
+          <label for="manualQuote">Evidence excerpt</label>
+          <textarea id="manualQuote" placeholder="Paste the exact phrase, sentence, or short passage here."></textarea>
+        </div>
+      </div>
+      <div>
+        <p class="small" style="margin:.8rem 0 .35rem"><strong>Connection labels</strong></p>
+        <div id="manualLabels" class="manual-checks"></div>
+      </div>
+      <div class="actions">
+        <button id="manualAdd" class="btn secondary" type="button">Add manual connection</button>
+        <span id="manualStatus" class="small" role="status" aria-live="polite"></span>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="log-title">
+    <h2 id="log-title"><span class="step" aria-hidden="true">4</span> Connection Log</h2>
+    <p class="lead">Each highlight becomes a row of thinking. The strongest synthesis reports explain both the local quote and the relationship across sources.</p>
+    <div id="countRow" class="count-row" aria-live="polite"></div>
+    <div id="connectionLog"><p class="empty-state">No highlights yet. Select evidence in a reading to begin.</p></div>
+  </section>
+
+  <section class="panel" aria-labelledby="chart-title">
+    <h2 id="chart-title"><span class="step" aria-hidden="true">5</span> Synthesis Connection Chart</h2>
+    <p class="lead">This chart turns individual highlights into a comparative reading map. Sort your thinking by source, label, connection, and emerging synthesis.</p>
+    <div class="matrix-wrap">
+      <table id="chartTable" class="chart-table" aria-label="Synthesis connection chart"></table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="matrix-title">
+    <h2 id="matrix-title"><span class="step" aria-hidden="true">6</span> Interactive Matrix</h2>
+    <p class="lead">Click a numbered cell to filter the log to that source and connection type. Click it again to clear the filter.</p>
+    <div class="matrix-wrap">
+      <table id="matrixTable" class="matrix" aria-label="Interactive source by label matrix"></table>
+    </div>
+    <div id="patternNote" class="pattern-note" hidden></div>
+  </section>
+
+  <section class="panel" aria-labelledby="synth-title">
+    <h2 id="synth-title"><span class="step" aria-hidden="true">7</span> Step Back and Synthesize</h2>
+    <p class="lead">Use the matrix to turn your connections into a claim about the readings as a group.</p>
+    <label for="studentName" style="display:block;font-weight:900;color:var(--um-navy);margin-bottom:4px">Your name <span class="small">(optional)</span></label>
+    <input id="studentName" class="name-input" type="text" autocomplete="off" placeholder="e.g., Jordan Rivera">
+    <div class="synthesis-grid" style="margin-top:12px">
+      <div>
+        <label for="qPattern">What pattern appears across the readings?</label>
+        <textarea id="qPattern" placeholder="Name the shared idea, recurring problem, or repeated move you noticed."></textarea>
+      </div>
+      <div>
+        <label for="qTension">Where do the readings disagree, complicate, or pressure each other?</label>
+        <textarea id="qTension" placeholder="Describe a contrast, tension, or limitation you can now see."></textarea>
+      </div>
+      <div>
+        <label for="qClaim">What synthesis claim can you make now?</label>
+        <textarea id="qClaim" placeholder="Write a claim that could not come from only one reading."></textarea>
+      </div>
+      <div>
+        <label for="qUse">How would you use this synthesis in an essay, discussion, or exam response?</label>
+        <textarea id="qUse" placeholder="Explain the next move: thesis, paragraph plan, question, or evidence strategy."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="export-title">
+    <h2 id="export-title"><span class="step" aria-hidden="true">8</span> Export</h2>
+    <p class="lead">Build a visual report, print it, save it as PDF through your browser print dialog, or download a standalone HTML report.</p>
+    <div class="actions">
+      <button id="buildReport" class="btn primary" type="button">Build visual report</button>
+      <button id="printButton" class="btn secondary" type="button">Print / save PDF</button>
+      <button id="downloadHtml" class="btn secondary" type="button">Download report HTML</button>
+      <span id="exportStatus" class="status" role="status" aria-live="polite"></span>
+    </div>
+    <p class="small">For PDF, choose <strong>Print / save PDF</strong>, then set the browser destination to <strong>Save as PDF</strong>.</p>
+    <div id="reportView" class="report" hidden></div>
+    <details class="help" style="margin-top:14px">
+      <summary>Plain-text backup</summary>
+      <div class="actions">
+        <button id="buildText" class="btn secondary" type="button">Generate text</button>
+        <button id="copyText" class="btn secondary" type="button">Copy text</button>
+        <span id="copyStatus" class="status" role="status" aria-live="polite"></span>
+      </div>
+      <label for="summaryText" class="sr-only">Plain-text synthesis summary</label>
+      <textarea id="summaryText" class="summary-out" readonly placeholder="Your plain-text summary will appear here."></textarea>
+    </details>
+  </section>
+
+  <footer class="site">
+    <p><span class="badge">CC BY 4.0</span> "Synthesis Connection Chart" by <strong>Marc Watkins</strong>, University of Mississippi. You may share and adapt this activity with attribution.</p>
+    <details class="ai">
+      <summary>AI disclosure and transparency label</summary>
+      <p><strong>Creator:</strong> Marc Watkins, University of Mississippi. <strong>AI assistance:</strong> This browser-based learning activity was drafted and implemented with assistance from OpenAI GPT-5 Codex in the Codex desktop environment on June 9, 2026. AI assistance supported HTML, CSS, JavaScript structure, interaction design, accessibility checks, and export workflow drafting. Marc Watkins provided the pedagogical direction, reviewed the activity requirements, and remains responsible for classroom use, adaptation, and final content decisions.</p>
+      <p><strong>Student data:</strong> The activity runs locally in the browser. It does not include analytics, server submission, AI evaluation, or network calls. Text students paste, highlights they make, and reflections they type remain in the open browser tab unless they choose to print or download a report.</p>
+    </details>
+  </footer>
+</main>
+
+<div class="tagbar" role="region" aria-label="Tag selected evidence">
+  <div class="inner">
+    <p id="selectionPreview" class="selection-preview">Select text in a loaded reading, then choose one or more connection labels.</p>
+    <div id="tagButtons" class="tag-buttons"></div>
+    <div class="tb-actions">
+      <button id="addConnection" class="btn primary" type="button" disabled>Add connection</button>
+      <span id="tagHint" class="small">Pick at least one label for the selected evidence.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEFAULT_LABELS = [
+    {id:"extend", name:"Extends", color:"#1e7d4f", prompt:"How does this source extend or add detail to another reading?", exemplar:"This passage gives Reading 1's claim a concrete example."},
+    {id:"complicate", name:"Complicates", color:"#b8860b", prompt:"What does this source complicate, limit, or make less simple?", exemplar:"This evidence agrees with the goal but challenges the method."},
+    {id:"contrast", name:"Contrasts", color:"#ce1126", prompt:"Where does this source disagree or create tension with another source?", exemplar:"Two readings define the same problem differently."},
+    {id:"echo", name:"Echoes", color:"#1f6f9e", prompt:"What repeated concept, phrase, value, or assumption appears here?", exemplar:"The same concern about attention appears in multiple readings."},
+    {id:"question", name:"Raises a Question", color:"#7d4bb3", prompt:"What question does this evidence raise for discussion, writing, or further research?", exemplar:"This quote makes me ask who benefits from this arrangement."}
+  ];
+
+  var SAMPLES = [
+    {
+      title:"Reading 1: Algorithmic Attention",
+      text:"Recommendation systems do more than sort information. They create a rhythm for attention by deciding what appears first, what repeats, and what disappears before we can notice it.\n\nA critical reader has to ask not only whether a source is accurate, but why this particular source arrived in this particular order at this particular moment."
+    },
+    {
+      title:"Reading 2: Classroom Synthesis",
+      text:"Students often treat synthesis as a hunt for agreement. But strong synthesis usually begins with friction: one source names a problem, another narrows it, and a third shows why the first two are incomplete.\n\nThe goal is not to make every reading say the same thing. The goal is to build a relationship among texts that lets a new claim become visible."
+    },
+    {
+      title:"Reading 3: Human Judgment",
+      text:"Tools can accelerate research, drafting, and feedback, but acceleration is not the same as judgment. Judgment requires choosing what matters, recognizing limits, and accepting responsibility for the final claim.\n\nWhen students document how a tool shaped their process, they are not weakening their work. They are making the conditions of their thinking visible."
+    }
+  ];
+
+  var COLORS = ["#1e7d4f","#b8860b","#ce1126","#1f6f9e","#7d4bb3","#0f766e","#c2410c"];
+  var readings = [];
+  var labels = clone(DEFAULT_LABELS);
+  var connections = [];
+  var nextId = 1;
+  var lastRange = null;
+  var lastText = "";
+  var lastReadingId = "";
+  var pendingLabels = [];
+  var activeFilter = null;
+
+  var sourceInputs = document.getElementById("sourceInputs");
+  var labelEditor = document.getElementById("labelEditor");
+  var readingDeck = document.getElementById("readingDeck");
+  var readingTabs = document.getElementById("readingTabs");
+  var tagButtons = document.getElementById("tagButtons");
+  var selectionPreview = document.getElementById("selectionPreview");
+  var addConnectionBtn = document.getElementById("addConnection");
+  var tagHint = document.getElementById("tagHint");
+  var connectionLog = document.getElementById("connectionLog");
+  var countRow = document.getElementById("countRow");
+  var matrixTable = document.getElementById("matrixTable");
+  var chartTable = document.getElementById("chartTable");
+  var patternNote = document.getElementById("patternNote");
+  var manualSource = document.getElementById("manualSource");
+  var manualLabels = document.getElementById("manualLabels");
+  var manualQuote = document.getElementById("manualQuote");
+
+  function clone(x){ return JSON.parse(JSON.stringify(x)); }
+  function byId(id){ return document.getElementById(id); }
+  function escapeHTML(s){ return String(s || "").replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function short(s,n){ s = String(s || "").replace(/\s+/g," ").trim(); return s.length > n ? s.slice(0,n) + "..." : s; }
+  function safeScroll(el){ if(el && el.scrollIntoView){ try{ el.scrollIntoView({block:"center"}); }catch(e){} } }
+  function labelById(id){ return labels.filter(function(l){ return l.id === id; })[0] || labels[0]; }
+  function readingById(id){ return readings.filter(function(r){ return r.id === id; })[0] || {title:"Unknown source"}; }
+  function status(id,msg){ var el = byId(id); if(!el) return; el.textContent = msg; if(msg){ setTimeout(function(){ if(el.textContent === msg) el.textContent = ""; },2800); } }
+
+  function initSources(){
+    sourceInputs.innerHTML = "";
+    for(var i=0;i<5;i++){
+      var card = document.createElement("div");
+      card.className = "source-card";
+      card.innerHTML =
+        '<label for="sourceTitle'+i+'">Reading '+(i+1)+' title</label>' +
+        '<input id="sourceTitle'+i+'" type="text" placeholder="e.g., Source '+(i+1)+'">' +
+        '<label for="sourceText'+i+'">Reading '+(i+1)+' text</label>' +
+        '<textarea id="sourceText'+i+'" placeholder="Paste a short reading here. Use blank lines between paragraphs."></textarea>';
+      sourceInputs.appendChild(card);
+    }
+  }
+
+  function initLabelEditor(){
+    labelEditor.innerHTML = "";
+    labels.forEach(function(l,i){
+      var card = document.createElement("div");
+      card.className = "label-edit";
+      card.innerHTML =
+        '<div class="swatch-line"><span class="swatch" style="background:'+l.color+'"></span><strong>Label '+(i+1)+'</strong></div>' +
+        '<label for="labelName'+i+'">Name</label>' +
+        '<input id="labelName'+i+'" value="'+escapeHTML(l.name)+'">' +
+        '<label for="labelPrompt'+i+'">Reflection prompt</label>' +
+        '<textarea id="labelPrompt'+i+'">'+escapeHTML(l.prompt)+'</textarea>' +
+        '<label for="labelExemplar'+i+'">Exemplar</label>' +
+        '<textarea id="labelExemplar'+i+'">'+escapeHTML(l.exemplar)+'</textarea>' +
+        '<label for="labelColor'+i+'">Color</label>' +
+        '<select id="labelColor'+i+'">'+COLORS.map(function(c){ return '<option value="'+c+'"'+(c===l.color?' selected':'')+'>'+c+'</option>'; }).join("")+'</select>';
+      labelEditor.appendChild(card);
+    });
+  }
+
+  function applyLabelEdits(){
+    labels = labels.map(function(l,i){
+      return {
+        id:l.id,
+        name:(byId("labelName"+i).value || l.name).trim(),
+        prompt:(byId("labelPrompt"+i).value || l.prompt).trim(),
+        exemplar:(byId("labelExemplar"+i).value || l.exemplar).trim(),
+        color:byId("labelColor"+i).value || l.color
+      };
+    });
+    renderTagButtons();
+    renderManualControls();
+    renderCounts();
+    renderLog();
+    renderMatrix();
+    renderChart();
+    status("labelStatus","Labels updated.");
+  }
+
+  function resetLabels(){
+    labels = clone(DEFAULT_LABELS);
+    initLabelEditor();
+    applyLabelEdits();
+    status("labelStatus","Example labels restored.");
+  }
+
+  function loadSamples(){
+    SAMPLES.forEach(function(s,i){
+      byId("sourceTitle"+i).value = s.title;
+      byId("sourceText"+i).value = s.text;
+    });
+    for(var j=SAMPLES.length;j<5;j++){
+      byId("sourceTitle"+j).value = "";
+      byId("sourceText"+j).value = "";
+    }
+    loadReadings();
+  }
+
+  function loadReadings(){
+    if(connections.length && !window.confirm("Loading readings clears current highlights and connection notes. Continue?")) return;
+    readings = [];
+    for(var i=0;i<5;i++){
+      var title = byId("sourceTitle"+i).value.trim() || "Reading " + (i+1);
+      var text = byId("sourceText"+i).value.replace(/\r/g,"").trim();
+      if(text){
+        readings.push({id:"r"+(i+1), title:title, text:text});
+      }
+    }
+    connections = [];
+    nextId = 1;
+    activeFilter = null;
+    renderReadings();
+    renderManualControls();
+    renderAll();
+    status("sourceStatus", readings.length ? readings.length + " reading(s) loaded." : "Paste at least one reading.");
+  }
+
+  function clearSources(){
+    if(connections.length && !window.confirm("Clear readings and all connection notes?")) return;
+    for(var i=0;i<5;i++){ byId("sourceTitle"+i).value = ""; byId("sourceText"+i).value = ""; }
+    readings = [];
+    connections = [];
+    nextId = 1;
+    activeFilter = null;
+    renderReadings();
+    renderManualControls();
+    renderAll();
+    status("sourceStatus","Readings cleared.");
+  }
+
+  function renderReadings(){
+    readingDeck.innerHTML = "";
+    readingTabs.innerHTML = "";
+    if(!readings.length){
+      readingDeck.innerHTML = '<p class="empty-state">Load readings above to begin highlighting.</p>';
+      return;
+    }
+    readings.forEach(function(r,i){
+      var tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "tab-btn";
+      tab.setAttribute("aria-pressed", i===0 ? "true" : "false");
+      tab.textContent = r.title;
+      tab.addEventListener("click",function(){ showReading(r.id); });
+      readingTabs.appendChild(tab);
+
+      var article = document.createElement("article");
+      article.className = "reading";
+      article.id = "article-" + r.id;
+      article.setAttribute("data-reading-id", r.id);
+      article.setAttribute("aria-label", r.title + ". Select text to tag evidence.");
+      if(i>0) article.hidden = true;
+      var html = '<h3>'+escapeHTML(r.title)+'</h3>';
+      r.text.split(/\n\s*\n/).map(function(p){return p.replace(/\n/g," ").trim();}).filter(Boolean).forEach(function(p){
+        html += '<p>'+escapeHTML(p)+'</p>';
+      });
+      article.innerHTML = html;
+      readingDeck.appendChild(article);
+    });
+  }
+
+  function showReading(id){
+    readingDeck.querySelectorAll("article.reading").forEach(function(a){ a.hidden = a.getAttribute("data-reading-id") !== id; });
+    Array.prototype.forEach.call(readingTabs.children,function(btn,i){
+      btn.setAttribute("aria-pressed", readings[i] && readings[i].id === id ? "true" : "false");
+    });
+  }
+
+  function renderTagButtons(){
+    tagButtons.innerHTML = "";
+    labels.forEach(function(l){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-label-id", l.id);
+      b.setAttribute("aria-pressed","false");
+      b.disabled = true;
+      b.innerHTML = '<span class="dot" style="background:'+l.color+'"></span>' + escapeHTML(l.name);
+      b.addEventListener("click",function(){
+        if(b.disabled) return;
+        var idx = pendingLabels.indexOf(l.id);
+        if(idx >= 0){ pendingLabels.splice(idx,1); b.setAttribute("aria-pressed","false"); b.style.background = "#fff"; }
+        else { pendingLabels.push(l.id); b.setAttribute("aria-pressed","true"); b.style.background = l.color; }
+        updateAddState();
+      });
+      tagButtons.appendChild(b);
+    });
+  }
+
+  function renderManualControls(){
+    manualSource.innerHTML = "";
+    if(!readings.length){
+      manualSource.innerHTML = '<option value="">Load readings first</option>';
+    }else{
+      readings.forEach(function(r){
+        manualSource.innerHTML += '<option value="'+r.id+'">'+escapeHTML(r.title)+'</option>';
+      });
+    }
+    manualLabels.innerHTML = labels.map(function(l){
+      return '<label><input type="checkbox" value="'+l.id+'"><span class="dot" style="background:'+l.color+'"></span>'+escapeHTML(l.name)+'</label>';
+    }).join("");
+  }
+
+  function getReadingSelection(){
+    var sel = window.getSelection();
+    if(!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+    var range = sel.getRangeAt(0);
+    var article = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer.closest && range.commonAncestorContainer.closest("article.reading") : range.commonAncestorContainer.parentElement && range.commonAncestorContainer.parentElement.closest("article.reading");
+    if(!article || !readingDeck.contains(article)) return null;
+    var text = sel.toString().replace(/\s+/g," ").trim();
+    if(text.length < 2) return null;
+    return {range:range.cloneRange(), text:text, readingId:article.getAttribute("data-reading-id")};
+  }
+
+  function setTagEnabled(on){
+    tagButtons.querySelectorAll("button").forEach(function(b){ b.disabled = !on; });
+  }
+  function resetTagSelection(){
+    pendingLabels = [];
+    tagButtons.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed","false"); b.style.background = "#fff"; });
+  }
+  function updateAddState(){
+    addConnectionBtn.disabled = !(lastRange && pendingLabels.length);
+    tagHint.textContent = pendingLabels.length ? pendingLabels.length + " label(s) selected - press Add connection." : "Pick at least one label for the selected evidence.";
+  }
+  function refreshSelection(){
+    var s = getReadingSelection();
+    if(s){
+      if(s.text !== lastText){ resetTagSelection(); }
+      lastRange = s.range;
+      lastText = s.text;
+      lastReadingId = s.readingId;
+      setTagEnabled(true);
+      selectionPreview.innerHTML = 'Selected from <strong>'+escapeHTML(readingById(s.readingId).title)+'</strong>: <b>"'+escapeHTML(short(s.text,90))+'"</b>';
+    }else if(!pendingLabels.length){
+      lastRange = null;
+      lastText = "";
+      lastReadingId = "";
+      setTagEnabled(false);
+      selectionPreview.textContent = "Select text in a loaded reading, then choose one or more connection labels.";
+    }
+    updateAddState();
+  }
+
+  document.addEventListener("selectionchange", refreshSelection);
+  tagButtons.addEventListener("mousedown",function(e){ e.preventDefault(); });
+
+  function addConnection(){
+    if(!lastRange || !lastText || !pendingLabels.length) return;
+    var id = nextId++;
+    var labelIds = labels.map(function(l){return l.id;}).filter(function(id){ return pendingLabels.indexOf(id) >= 0; });
+    var span = document.createElement("span");
+    var first = labelById(labelIds[0]);
+    span.className = "mark " + (labelIds.length > 1 ? "multi" : "");
+    span.setAttribute("data-connection-id",String(id));
+    span.setAttribute("tabindex","0");
+    span.setAttribute("role","button");
+    span.style.background = labelIds.length > 1 ? "#fff6d7" : first.color + "26";
+    span.style.color = labelIds.length > 1 ? "#8b6a00" : first.color;
+    span.title = labelIds.map(function(x){return labelById(x).name;}).join(", ") + " - jump to connection note";
+    span.setAttribute("aria-label",span.title + ": " + lastText);
+    try{
+      lastRange.surroundContents(span);
+    }catch(e){
+      try{
+        var frag = lastRange.extractContents();
+        span.appendChild(frag);
+        lastRange.insertNode(span);
+      }catch(err){
+        alert("That selection crosses too many elements to mark cleanly. Try selecting text within one paragraph.");
+        return;
+      }
+    }
+    var reading = readingById(lastReadingId);
+    connections.push({id:id, readingId:lastReadingId, readingTitle:reading.title, quote:lastText, labels:labelIds, node:span, note:"", linkedTo:"", synthesis:""});
+    span.addEventListener("click",function(){ focusConnection(id); });
+    span.addEventListener("keydown",function(ev){ if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); focusConnection(id); } });
+    window.getSelection().removeAllRanges();
+    lastRange = null;
+    lastText = "";
+    lastReadingId = "";
+    resetTagSelection();
+    setTagEnabled(false);
+    updateAddState();
+    selectionPreview.textContent = "Select text in a loaded reading, then choose one or more connection labels.";
+    renderAll();
+    var firstInput = byId("note-"+id);
+    if(firstInput){ firstInput.focus(); safeScroll(firstInput); }
+  }
+
+  function addManualConnection(){
+    if(!readings.length){ status("manualStatus","Load at least one reading first."); return; }
+    var quote = manualQuote.value.replace(/\s+/g," ").trim();
+    if(quote.length < 2){ status("manualStatus","Add an evidence excerpt first."); return; }
+    var selected = Array.prototype.slice.call(manualLabels.querySelectorAll("input:checked")).map(function(i){ return i.value; });
+    if(!selected.length){ status("manualStatus","Choose at least one label."); return; }
+    var r = readingById(manualSource.value);
+    connections.push({id:nextId++, readingId:r.id || manualSource.value, readingTitle:r.title, quote:quote, labels:selected, node:null, note:"", linkedTo:"", synthesis:""});
+    manualQuote.value = "";
+    manualLabels.querySelectorAll("input:checked").forEach(function(i){ i.checked = false; });
+    renderAll();
+    status("manualStatus","Manual connection added.");
+    var last = connections[connections.length - 1];
+    var firstInput = byId("note-"+last.id);
+    if(firstInput){ firstInput.focus(); safeScroll(firstInput); }
+  }
+
+  function focusConnection(id){
+    var card = byId("connection-"+id);
+    if(card){ safeScroll(card); }
+    var ta = byId("note-"+id);
+    if(ta) ta.focus();
+  }
+
+  function scrollToMark(id){
+    var c = connections.filter(function(x){ return x.id === id; })[0];
+    if(!c || !c.node) return;
+    showReading(c.readingId);
+    safeScroll(c.node);
+    c.node.classList.remove("flash");
+    void c.node.offsetWidth;
+    c.node.classList.add("flash");
+  }
+
+  function removeConnection(id){
+    var idx = -1;
+    connections.forEach(function(c,i){ if(c.id === id) idx = i; });
+    if(idx < 0) return;
+    var c = connections[idx];
+    if(c.node && c.node.parentNode){
+      var p = c.node.parentNode;
+      while(c.node.firstChild){ p.insertBefore(c.node.firstChild,c.node); }
+      p.removeChild(c.node);
+      p.normalize();
+    }
+    connections.splice(idx,1);
+    renderAll();
+  }
+
+  function filteredConnections(){
+    if(!activeFilter) return connections;
+    return connections.filter(function(c){ return c.readingId === activeFilter.readingId && c.labels.indexOf(activeFilter.labelId) >= 0; });
+  }
+
+  function renderLog(){
+    var list = filteredConnections();
+    if(!connections.length){
+      connectionLog.innerHTML = '<p class="empty-state">No highlights yet. Select evidence in a reading to begin.</p>';
+      return;
+    }
+    if(!list.length){
+      connectionLog.innerHTML = '<p class="empty-state">No connections match the selected matrix filter.</p>';
+      return;
+    }
+    connectionLog.innerHTML = "";
+    list.forEach(function(c){
+      var first = labelById(c.labels[0]);
+      var card = document.createElement("div");
+      card.className = "connection-card";
+      card.id = "connection-" + c.id;
+      card.style.borderLeftColor = first.color;
+      var chips = c.labels.map(function(id){
+        var l = labelById(id);
+        return '<span class="chip"><span class="dot" style="background:'+l.color+'"></span>'+escapeHTML(l.name)+'</span>';
+      }).join(" ");
+      var prompts = c.labels.map(function(id){
+        var l = labelById(id);
+        return '<p class="small" style="margin:.25rem 0"><strong>'+escapeHTML(l.name)+':</strong> '+escapeHTML(l.prompt)+'</p>';
+      }).join("");
+      card.innerHTML =
+        '<div class="head"><div>'+chips+'</div><span class="chip">'+escapeHTML(c.readingTitle)+'</span></div>' +
+        '<blockquote class="quote">"'+escapeHTML(c.quote)+'"</blockquote>' +
+        prompts +
+        '<div class="field-grid">' +
+        '<div><label for="note-'+c.id+'">Connection note</label><textarea id="note-'+c.id+'" placeholder="How does this evidence connect, extend, contrast, or complicate another source?">'+escapeHTML(c.note)+'</textarea></div>' +
+        '<div><label for="linked-'+c.id+'">Connects to</label><input id="linked-'+c.id+'" type="text" placeholder="e.g., Reading 2, class concept, prior example" value="'+escapeHTML(c.linkedTo)+'"></div>' +
+        '<div><label for="synthesis-'+c.id+'">Synthesis takeaway</label><textarea id="synthesis-'+c.id+'" placeholder="What larger claim does this help build?">'+escapeHTML(c.synthesis)+'</textarea></div>' +
+        '</div>' +
+        '<div class="card-actions">'+(c.node ? '<button class="mini-btn" type="button" data-jump="'+c.id+'">Find in reading</button>' : '<button class="mini-btn" type="button" disabled>Manual entry</button>')+'<button class="mini-btn" type="button" data-delete="'+c.id+'">Delete</button></div>';
+      connectionLog.appendChild(card);
+      byId("note-"+c.id).addEventListener("input",function(e){ c.note = e.target.value; renderChart(); });
+      byId("linked-"+c.id).addEventListener("input",function(e){ c.linkedTo = e.target.value; renderChart(); });
+      byId("synthesis-"+c.id).addEventListener("input",function(e){ c.synthesis = e.target.value; renderChart(); });
+    });
+    connectionLog.querySelectorAll("[data-jump]").forEach(function(b){ b.addEventListener("click",function(){ scrollToMark(Number(b.getAttribute("data-jump"))); }); });
+    connectionLog.querySelectorAll("[data-delete]").forEach(function(b){ b.addEventListener("click",function(){ removeConnection(Number(b.getAttribute("data-delete"))); }); });
+  }
+
+  function renderCounts(){
+    countRow.innerHTML = "";
+    var total = document.createElement("span");
+    total.className = "chip";
+    total.innerHTML = "<strong>"+connections.length+"</strong>&nbsp;highlight(s)";
+    countRow.appendChild(total);
+    labels.forEach(function(l){
+      var n = connections.filter(function(c){ return c.labels.indexOf(l.id) >= 0; }).length;
+      if(n){
+        var c = document.createElement("span");
+        c.className = "chip";
+        c.innerHTML = '<span class="dot" style="background:'+l.color+'"></span>'+escapeHTML(l.name)+": "+n;
+        countRow.appendChild(c);
+      }
+    });
+    if(activeFilter){
+      var clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "mini-btn";
+      clear.textContent = "Clear matrix filter";
+      clear.addEventListener("click",function(){ activeFilter = null; renderAll(); });
+      countRow.appendChild(clear);
+    }
+  }
+
+  function renderChart(){
+    if(!connections.length){
+      chartTable.innerHTML = '<tbody><tr><td class="empty-state">Your synthesis chart fills in as you add highlights.</td></tr></tbody>';
+      return;
+    }
+    var html = '<thead><tr><th>#</th><th>Source</th><th>Evidence</th><th>Connection label</th><th>Connects to</th><th>Connection note</th><th>Synthesis takeaway</th></tr></thead><tbody>';
+    connections.forEach(function(c,i){
+      html += '<tr><td>'+(i+1)+'</td><td class="source">'+escapeHTML(c.readingTitle)+'</td><td class="evidence">"'+escapeHTML(short(c.quote,150))+'"</td><td>'+c.labels.map(function(id){ var l=labelById(id); return '<span class="chip"><span class="dot" style="background:'+l.color+'"></span>'+escapeHTML(l.name)+'</span>'; }).join(" ")+'</td><td>'+escapeHTML(c.linkedTo || "")+'</td><td>'+escapeHTML(c.note || "")+'</td><td>'+escapeHTML(c.synthesis || "")+'</td></tr>';
+    });
+    chartTable.innerHTML = html + '</tbody>';
+  }
+
+  function renderMatrix(){
+    if(!readings.length){
+      matrixTable.innerHTML = '<tbody><tr><td class="empty-state">Load readings to create the matrix.</td></tr></tbody>';
+      patternNote.hidden = true;
+      return;
+    }
+    var html = '<thead><tr><th>Source</th>';
+    labels.forEach(function(l){ html += '<th>'+escapeHTML(l.name)+'</th>'; });
+    html += '</tr></thead><tbody>';
+    readings.forEach(function(r){
+      html += '<tr><td><div class="source-name">'+escapeHTML(r.title)+'</div><div class="examples">'+wordCount(r.text)+' words</div></td>';
+      labels.forEach(function(l){
+        var matches = connections.filter(function(c){ return c.readingId === r.id && c.labels.indexOf(l.id) >= 0; });
+        var isActive = activeFilter && activeFilter.readingId === r.id && activeFilter.labelId === l.id;
+        html += '<td><button type="button" class="cell'+(isActive?' active':'')+'" data-reading="'+r.id+'" data-label="'+l.id+'" aria-label="'+matches.length+' '+l.name+' connection(s) in '+escapeHTML(r.title)+'">'+matches.length+'</button>';
+        if(matches.length){ html += '<div class="examples">'+escapeHTML(short(matches[0].quote,72))+'</div>'; }
+        html += '</td>';
+      });
+      html += '</tr>';
+    });
+    matrixTable.innerHTML = html + '</tbody>';
+    matrixTable.querySelectorAll("button.cell").forEach(function(b){
+      b.addEventListener("click",function(){
+        var f = {readingId:b.getAttribute("data-reading"), labelId:b.getAttribute("data-label")};
+        if(activeFilter && activeFilter.readingId === f.readingId && activeFilter.labelId === f.labelId) activeFilter = null;
+        else activeFilter = f;
+        renderAll();
+        safeScroll(connectionLog);
+      });
+    });
+    renderPatternNote();
+  }
+
+  function renderPatternNote(){
+    if(!connections.length){
+      patternNote.hidden = false;
+      patternNote.innerHTML = "Tip: build toward at least <strong>six</strong> highlights across <strong>three</strong> readings so the matrix can show a real pattern.";
+      return;
+    }
+    var sourceCounts = readings.map(function(r){ return {title:r.title, n:connections.filter(function(c){return c.readingId===r.id;}).length}; }).sort(function(a,b){ return b.n-a.n; });
+    var labelCounts = labels.map(function(l){ return {name:l.name, n:connections.filter(function(c){return c.labels.indexOf(l.id)>=0;}).length}; }).sort(function(a,b){ return b.n-a.n; });
+    var multi = connections.filter(function(c){ return c.labels.length > 1; }).length;
+    patternNote.hidden = false;
+    patternNote.innerHTML = 'You have <strong>'+connections.length+'</strong> highlight(s). The most-used source is <strong>'+escapeHTML(sourceCounts[0] ? sourceCounts[0].title : "n/a")+'</strong>. The most-used label is <strong>'+escapeHTML(labelCounts[0] ? labelCounts[0].name : "n/a")+'</strong>. <strong>'+multi+'</strong> highlight(s) use multiple labels, which often signals strong synthesis material.';
+  }
+
+  function wordCount(text){ return (text || "").trim().split(/\s+/).filter(Boolean).length; }
+
+  function renderAll(){
+    renderCounts();
+    renderLog();
+    renderChart();
+    renderMatrix();
+  }
+
+  function collectReportHTML(){
+    var name = byId("studentName").value.trim();
+    var date = new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+    var totalLabels = connections.reduce(function(n,c){ return n + c.labels.length; },0);
+    var multi = connections.filter(function(c){ return c.labels.length > 1; }).length;
+    var usedSources = readings.filter(function(r){ return connections.some(function(c){ return c.readingId === r.id; }); }).length;
+    var counts = labels.map(function(l){ return {label:l, n:connections.filter(function(c){ return c.labels.indexOf(l.id)>=0; }).length}; });
+    var max = Math.max(1, Math.max.apply(null, counts.map(function(x){ return x.n; })));
+    var html = '<div class="report-head"><p class="report-title">Synthesis Connection Chart Report</p><p class="report-sub">'+(name ? '<strong>'+escapeHTML(name)+'</strong> · ' : '')+escapeHTML(date)+' · University of Mississippi</p></div>';
+    html += '<h3>At a glance</h3><div class="stats"><div class="stat"><b>'+connections.length+'</b>highlights</div><div class="stat"><b>'+totalLabels+'</b>connection labels</div><div class="stat"><b>'+multi+'</b>multi-label highlights</div><div class="stat"><b>'+usedSources+'</b>sources used</div></div>';
+    html += '<h3>Connection distribution</h3>';
+    counts.forEach(function(x){
+      html += '<div class="bar-row"><div class="bar-label">'+escapeHTML(x.label.name)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round((x.n/max)*100)+'%;background:'+x.label.color+'"></div></div><div class="bar-num">'+x.n+'</div></div>';
+    });
+    html += '<h3>Synthesis connection chart</h3>' + reportChartTable();
+    html += '<h3>Highlighted evidence and notes</h3>';
+    if(!connections.length){ html += '<p class="blank">No highlights were added.</p>'; }
+    connections.forEach(function(c){
+      var first = labelById(c.labels[0]);
+      html += '<div class="report-card" style="border-left-color:'+first.color+'"><p><strong>'+escapeHTML(c.readingTitle)+'</strong></p><p class="evidence">"'+escapeHTML(c.quote)+'"</p><p>'+c.labels.map(function(id){ var l=labelById(id); return '<span class="chip" style="background:'+l.color+'">'+escapeHTML(l.name)+'</span>'; }).join("")+'</p><p><strong>Connects to:</strong> '+escapeHTML(c.linkedTo || "(left blank)")+'</p><p><strong>Connection note:</strong> '+escapeHTML(c.note || "(left blank)")+'</p><p><strong>Synthesis takeaway:</strong> '+escapeHTML(c.synthesis || "(left blank)")+'</p></div>';
+    });
+    html += '<h3>Step-back synthesis</h3>';
+    [
+      ["Pattern across readings", byId("qPattern").value.trim()],
+      ["Tension or complication", byId("qTension").value.trim()],
+      ["Synthesis claim", byId("qClaim").value.trim()],
+      ["How I would use this", byId("qUse").value.trim()]
+    ].forEach(function(q){ html += '<p class="qa-q">'+q[0]+'</p><p class="qa-a '+(q[1]?'':'blank')+'">'+escapeHTML(q[1] || "(left blank)")+'</p>'; });
+    html += '<div class="report-footer">"Synthesis Connection Chart" by Marc Watkins, University of Mississippi, CC BY 4.0. Developed with AI assistance from OpenAI GPT-5 Codex; Marc Watkins supplied pedagogical direction and final responsibility. This static activity collects no student data and makes no network calls.</div>';
+    return html;
+  }
+
+  function reportChartTable(){
+    if(!connections.length) return '<p class="blank">No chart entries yet.</p>';
+    var html = '<table><thead><tr><th>#</th><th>Source</th><th>Evidence</th><th>Labels</th><th>Connects to</th><th>Connection note</th><th>Synthesis takeaway</th></tr></thead><tbody>';
+    connections.forEach(function(c,i){
+      html += '<tr><td>'+(i+1)+'</td><td class="source">'+escapeHTML(c.readingTitle)+'</td><td class="evidence">"'+escapeHTML(short(c.quote,150))+'"</td><td>'+c.labels.map(function(id){ return escapeHTML(labelById(id).name); }).join(", ")+'</td><td>'+escapeHTML(c.linkedTo || "")+'</td><td>'+escapeHTML(c.note || "")+'</td><td>'+escapeHTML(c.synthesis || "")+'</td></tr>';
+    });
+    return html + '</tbody></table>';
+  }
+
+  function buildReport(){
+    if(!connections.length){ alert("Add at least one highlighted connection before building a report."); return null; }
+    var rv = byId("reportView");
+    rv.innerHTML = collectReportHTML();
+    rv.hidden = false;
+    status("exportStatus","Report built.");
+    safeScroll(rv);
+    return rv;
+  }
+
+  function printReport(){
+    var rv = buildReport();
+    if(!rv) return;
+    var existing = byId("printReport");
+    if(existing) existing.remove();
+    var printNode = document.createElement("div");
+    printNode.id = "printReport";
+    printNode.className = "report";
+    printNode.innerHTML = rv.innerHTML;
+    document.body.appendChild(printNode);
+    document.body.classList.add("printing");
+    try{ window.print(); }catch(e){}
+    document.body.classList.remove("printing");
+    printNode.remove();
+  }
+
+  function downloadReport(){
+    if(!connections.length){ alert("Add at least one highlighted connection before downloading a report."); return; }
+    var css = byId("reportCss").textContent;
+    var title = byId("studentName").value.trim() || "synthesis-connection-report";
+    var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHTML(title)+' - Synthesis Connection Chart</title><style>'+css+'</style></head><body><main class="report">'+collectReportHTML()+'</main></body></html>';
+    var blob = new Blob([html],{type:"text/html"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },3000);
+    status("exportStatus","HTML report downloaded.");
+  }
+
+  function buildText(){
+    var name = byId("studentName").value.trim();
+    var lines = [];
+    lines.push("SYNTHESIS CONNECTION CHART");
+    lines.push("==========================");
+    if(name) lines.push("Name: " + name);
+    lines.push("Date: " + new Date().toLocaleDateString());
+    lines.push("");
+    lines.push("HIGHLIGHTS: " + connections.length);
+    labels.forEach(function(l){
+      var n = connections.filter(function(c){ return c.labels.indexOf(l.id) >= 0; }).length;
+      if(n) lines.push("- " + l.name + ": " + n);
+    });
+    lines.push("");
+    lines.push("CONNECTIONS");
+    connections.forEach(function(c,i){
+      lines.push((i+1) + ". " + c.readingTitle);
+      lines.push('   Evidence: "' + c.quote + '"');
+      lines.push("   Labels: " + c.labels.map(function(id){ return labelById(id).name; }).join(", "));
+      lines.push("   Connects to: " + (c.linkedTo || "(left blank)"));
+      lines.push("   Note: " + (c.note || "(left blank)"));
+      lines.push("   Synthesis takeaway: " + (c.synthesis || "(left blank)"));
+      lines.push("");
+    });
+    lines.push("STEP-BACK SYNTHESIS");
+    lines.push("Pattern: " + (byId("qPattern").value.trim() || "(left blank)"));
+    lines.push("Tension/complication: " + (byId("qTension").value.trim() || "(left blank)"));
+    lines.push("Synthesis claim: " + (byId("qClaim").value.trim() || "(left blank)"));
+    lines.push("Use in writing/discussion/exam: " + (byId("qUse").value.trim() || "(left blank)"));
+    lines.push("");
+    lines.push('Attribution: "Synthesis Connection Chart" by Marc Watkins, University of Mississippi, CC BY 4.0. AI assistance: OpenAI GPT-5 Codex; no student data is transmitted by this static activity.');
+    byId("summaryText").value = lines.join("\n");
+    status("copyStatus","Text generated.");
+  }
+
+  function copyText(){
+    if(!byId("summaryText").value.trim()) buildText();
+    var text = byId("summaryText").value;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ status("copyStatus","Copied."); }).catch(fallbackCopy);
+    }else fallbackCopy();
+    function fallbackCopy(){
+      var out = byId("summaryText");
+      out.focus();
+      out.select();
+      try{ document.execCommand("copy"); status("copyStatus","Copied."); }
+      catch(e){ status("copyStatus","Press Ctrl/Cmd+C to copy."); }
+    }
+  }
+
+  byId("loadSources").addEventListener("click", loadReadings);
+  byId("sampleSources").addEventListener("click", loadSamples);
+  byId("clearSources").addEventListener("click", clearSources);
+  byId("applyLabels").addEventListener("click", applyLabelEdits);
+  byId("resetLabels").addEventListener("click", resetLabels);
+  addConnectionBtn.addEventListener("click", addConnection);
+  byId("manualAdd").addEventListener("click", addManualConnection);
+  byId("buildReport").addEventListener("click", buildReport);
+  byId("printButton").addEventListener("click", printReport);
+  byId("downloadHtml").addEventListener("click", downloadReport);
+  byId("buildText").addEventListener("click", buildText);
+  byId("copyText").addEventListener("click", copyText);
+
+  initSources();
+  initLabelEditor();
+  renderTagButtons();
+  renderAll();
+})();
+</script>
+</body>
+</html>
